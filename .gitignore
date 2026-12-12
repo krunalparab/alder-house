@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.playwright-mcp/
+*.blend1
+*.log
+.agents/
+skills-lock.json
+.env
+.env.*
+!.env.example
+
