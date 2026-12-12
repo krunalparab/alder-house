@@ -6,7 +6,7 @@ random.seed(87)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 mats={}
-for n,c in dict(finish='ddccad',linen='f0e7d5',clay='ad5c3e',oak='895331',black='252422',brass='bf9151',leaf='506431',bark='57432e',cream='eee8dc').items():
+for n,c in dict(cotton='fffbf3',finish='ddccad',linen='f0e7d5',clay='ad5c3e',oak='895331',black='252422',brass='bf9151',leaf='506431',bark='57432e',cream='eee8dc').items():
  m=bpy.data.materials.new(n); m.diffuse_color=tuple((int(c[i:i+2],16)/255)**2.2 for i in (0,2,4))+(1,);mats[n]=m
 parts=[]
 def obj(mat):
@@ -55,16 +55,45 @@ for n in [1,3]:
  for a in ([-1,1] if n==3 else [1]):
   soft(a*(w*.5-.42),.025,.67,.445,.184,.454,.088,'clay' if a>0 else 'linen',.29,a*.22,.014)
  finish('sofa' if n==3 else 'armchair')
-soft(0,0,.155,1.91,2,.26,.06,'oak')
-soft(0,-1, .66,2.18,.18,1.32,.084)
-for i in range(8):soft((i-3.5)*.264,-.9,.82,.26,.11,.92,.05)
-soft(0,.08,.345,2.08,2.09,.31,.1)
-soft(0,.06,.53,1.99,2.05,.28,.12,'linen')
-soft(0,.35,.705,2.145,1.58,.24,.115,'linen',wrinkle=.021)
-soft(0,.869,.816,2.18,.55,.115,.055,'finish',wrinkle=.018)
+# Upholstered platform and inset timber plinth
+soft(0,0,.095,1.78,1.87,.19,.024,'oak')
+soft(0,-1,.66,2.18,.18,1.32,.072)
+for i in range(10):soft((i-4.5)*.214,-.9,.82,.21,.12,.975,.058)
+soft(0,.08,.305,2.03,2,.36,.075)
+soft(0,.06,.506,1.962,2.045,.293,.09,'cotton')
+for z in (.41,.60):soft(0,.06,z,1.968,2.052,.023,.011,'linen')
+def quilt(name,mat,nx,ny,fn,thick):
+ verts=[fn(i/nx,j/ny) for j in range(ny+1) for i in range(nx+1)]
+ faces=[]
+ for j in range(ny):
+  for i in range(nx):
+   k=i+j*(nx+1);faces.append((k,k+nx+1,k+nx+2,k+1))
+ m=bpy.data.meshes.new(name);m.from_pydata(verts,[],faces);m.update()
+ ob=bpy.data.objects.new(name,m);bpy.context.collection.objects.link(ob);bpy.context.view_layer.objects.active=ob
+ ob.select_set(True);obj(mat)
+ for p in m.polygons:p.use_smooth=True
+ mod=ob.modifiers.new('Turned hem','SOLIDIFY');mod.thickness=thick
+ bpy.ops.object.modifier_apply(modifier=mod.name)
+def fabric(u,v,throw=False):
+ x=2*u-1
+ y=(.525+.564*v+.027*sin(4*x)) if throw else (-.44+1.79*v+.026*sin(7*x))
+ edge=max(0,abs(x)-.71)/.29
+ foot=max(0,y-.95)/.45
+ sag=(edge**2+foot**2)**.5
+ p=x*(1.29 if throw else 1.26)-math.copysign(.205*edge**1.54,x)
+ q=y-.252*foot**1.55
+ ripple=.013*sin(17*x+6*y)+.009*cos(26*y-5*x)+.004*sin(x*45+7*y)
+ z=.739-.339*sag**1.6+ripple+.026*cos(19*y+x)*edge+.021*cos(31*x+y)*foot
+ if throw:z+=.075+.014*sin(x*29+7*y)+.005*cos(x*86+y)
+ else:z+=.054*math.exp(-((v-.087)/.065)**2)+.022*math.exp(-((v-.018)/.02)**2)
+ return (p,-q,z)
+quilt('Draped duvet','cotton',90,64,fabric,.032)
+quilt('Ribbed throw','finish',104,28,lambda u,v:fabric(u,v,True),.024)
 for a in [-1,1]:
- soft(a*.492,-.67,.937,.933,.26,.58,.128,'linen',.35,.03*a,.018)
- soft(a*.44,-.394,.87,.74,.22,.448,.105,'finish',.26,a*.06,.015)
+ soft(a*.486,-.636,.941,.935,.243,.584,.114,'cotton',.32,.04*a,.019)
+ soft(a*.486,-.636,.941,.954,.027,.599,.012,'linen',.32,.04*a,.016)
+ soft(a*.412,-.378,.908,.762,.234,.463,.114,'linen',.26,a*.06,.018)
+soft(0,-.188,.877,.763,.21,.314,.102,'finish',.31,-.04,.018)
 finish('bed')
 for a in [-1,1]:
  for b in [-1,1]:soft(a*.215,b*.202,.229,.05,.056,.47,.018,'oak',b*.1,-a*.1)
@@ -108,4 +137,7 @@ for tree in [False,True]:
       k=len(verts)-1;faces.append((k-4,k-3,k,k-1))
  mesh('foliage','finish');finish('tree' if tree else 'fern')
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('art/Alder.blend'),compress=True)
-bpy.ops.export_scene.gltf(filepath=os.path.abspath('public/atelier.glb'),export_format='GLB',export_yup=True,export_cameras=False,export_lights=False)
+# Keep source alternatives available in Blender. Only ship the meshes still used in the viewer.
+bpy.ops.object.select_all(action='DESELECT')
+for name in ('bed','fold'):bpy.data.objects[name].select_set(True)
+bpy.ops.export_scene.gltf(use_selection=True,filepath=os.path.abspath('public/atelier.glb'),export_format='GLB',export_yup=True,export_cameras=False,export_lights=False)

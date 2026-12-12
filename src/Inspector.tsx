@@ -20,7 +20,7 @@ export function Inspector({o}:{o:Item}){
  {o.act==='Power'&&<label>Temperature · {o.temp} K<input type="range" min="2200" max="6500" step="100" value={o.temp} onChange={e=>change(o,{temp:+e.target.value})}/></label>}
  {(!allow||o.move&&!movable)&&<button className="dark full" onClick={()=>set(s=>({mode:o.move?'Edit':'Structure',...(['Plan','Orbit'].includes(s.mode)?{visit:s.visit+1,dest:s.room}:{})}))}>{o.move?'Edit furniture':'Edit architectural finish'}</button>}
  {allow&&<>
- <label>Material<select value={o.m} onChange={e=>change(o,{m:e.target.value,color:undefined})}>{[...new Set([o.m,'linen','sand','clay','sage','oak','floor','marble','stone','plaster','black','brass','chrome','cream','glass'])].map(m=><option key={m} value={m}>{m==='floor'?'Parquet':m}</option>)}</select></label>
+ <label>Material<select value={o.m} onChange={e=>change(o,{m:e.target.value,color:undefined})}>{[...new Set([o.m,'linen','leather','tile','basalt','walnut','sand','clay','sage','oak','floor','marble','stone','plaster','black','brass','chrome','cream','glass'])].map(m=><option key={m} value={m}>{m==='floor'?'Parquet':m}</option>)}</select></label>
  <label>Colour</label><div className="swatches">{['#ede0c8','#b18f6a','#ae5940','#647968','#334653','#302c29'].map(color=><button key={color} aria-label={color} style={{background:color}} onClick={()=>change(o,{color})}/>)}<input aria-label="Custom colour" type="color" value={o.color||palette[o.m]} onChange={e=>change(o,{color:e.target.value})}/></div>
  {movable&&<>
  <label>Move · drag or step 10 cm</label>

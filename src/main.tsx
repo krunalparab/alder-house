@@ -65,7 +65,7 @@ function Options(){
  const s=useHouse()
  return <aside className="panel right"><div className="row"><h2>{s.menu}</h2><button onClick={()=>menu(s.menu)}><X/></button></div>
  {s.menu==='Lighting'?times.map((n,i)=><button className={'room '+(s.cfg.sun===i?'current':'')} key={n} onClick={()=>commit({...s.cfg,sun:i})}><Sun/>{n}</button>):<>
- <label>Graphics quality<select value={s.quality} onChange={e=>{set({quality:e.target.value});localStorage.setItem('quality',e.target.value)}}>{['Auto','High','Eco'].map(n=><option key={n}>{n}</option>)}</select></label>
+ <label>Graphics quality<select value={s.quality} onChange={e=>{set({quality:e.target.value});localStorage.setItem('quality',e.target.value)}}>{['High','Balanced','Performance'].map(n=><option key={n}>{n}</option>)}</select></label>
  <button className="room" onClick={()=>go(s.room)}>Reset position<RotateCcw/></button>
  <button className="room" onClick={()=>restore()}>Open saved house<House/></button>
  <button className="room" onClick={()=>restore(true)}>Restore original<Undo2/></button>
@@ -86,7 +86,7 @@ function Viewer(){
  {s.mode==='Walk'&&<div className="aim"/>}
  {s.mode!=='Walk'&&s.mode!=='Orbit'&&!sel&&!s.menu&&<select className="picker" value="" aria-label="Choose object" onChange={e=>set({selection:e.target.value})}><option value="">Select in {name}</option>{s.cfg.all.filter(a=>!a.gone&&[0,.2,-.2].some(t=>locate(a.x+t*Math.sin(a.r),a.z+t*Math.cos(a.r),a.f)===s.room)&&(s.mode!=='Edit'||a.move||a.act)).map(a=><option key={a.id} value={a.id}>{a.name} · {a.id.split('-').pop()}</option>)}</select>}
  <div className="bottom">{s.tour?<><button onClick={()=>go((s.room+rooms.length-1)%rooms.length,'Walk',true)}><ArrowLeft/></button><button onClick={()=>set({tour:false})}><Pause/>Stop tour</button><button onClick={()=>go((s.room+1)%rooms.length,'Walk',true)}><ArrowRight/></button></>:<>
- <span>{s.mode==='Plan'||s.mode==='Orbit'?'Drag to orbit · Scroll to zoom':s.mode==='Edit'?'Drag furniture · Click to inspect':'WASD move · Shift run · Drag to look · E interact'}</span>
+ <span>{s.mode==='Plan'||s.mode==='Orbit'?'Drag to orbit · Scroll to zoom':s.mode==='Edit'?'Drag furniture · Click to inspect':'WASD move · Shift run · Drag to look · Scroll to zoom · E interact'}</span>
  <button title="Lock mouse · Esc to release" onClick={()=>document.querySelector('canvas')?.requestPointerLock()?.catch(()=>toast('Drag to look'))}><MousePointer2/>F</button>
  </>}<Full/></div>
  <div className="touch">{([['KeyA',ArrowLeft],['KeyW',ArrowUp],['KeyS',ArrowDown],['KeyD',ArrowRight]] as const).map(([key,I])=><button key={key} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);keys.add(key)}} onLostPointerCapture={()=>keys.delete(key)}><I/></button>)}</div>

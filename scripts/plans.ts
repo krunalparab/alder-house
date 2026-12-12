@@ -26,3 +26,9 @@ writeFileSync('public/'+(f?'upper':'ground')+'.svg',s+'</svg>')
 }
 import {items} from '../src/architecture.ts'
 writeFileSync('art/shell.json',JSON.stringify(items.filter(a=>a.k==='block'&&a.name!=='Lawn'))+'\n')
+import {roofGeometry} from '../src/roof.ts'
+const faces=[...roofGeometry('limestone')].map(([finish,g])=>({
+ finish,xyz:Array.from(g.attributes.position.array,n=>Math.round(n*10000)/10000),
+ uv:Array.from(g.attributes.uv.array,n=>Math.round(n*10000)/10000)
+}))
+writeFileSync('art/roof.json',JSON.stringify(faces)+'\n')

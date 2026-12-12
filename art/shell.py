@@ -13,6 +13,7 @@ for name in ['Ground','Upper','Roof']:
  bpy.context.scene.collection.children.link(collection)
  floors.append(collection)
 for o in data:
+ if o['name']=='Roof':continue
  name=o['m']
  if name not in materials:
   mat=bpy.data.materials.new(name)
@@ -30,5 +31,21 @@ for o in data:
  mod.segments=2
  for source in list(obj.users_collection):source.objects.unlink(obj)
  floors[o['f']].objects.link(obj)
+with open('art/roof.json',encoding='utf8') as file:
+ for batch in json.load(file):
+  name=batch['finish']
+  xyz,uv=batch['xyz'],batch['uv']
+  vertices=[(x,-z,6.24+y) for x,y,z in zip(*[iter(xyz)]*3)]
+  geometry=bpy.data.meshes.new('Gables '+name)
+  geometry.from_pydata(vertices,[],[(i,i+1,i+2) for i in range(0,len(vertices),3)])
+  layer=geometry.uv_layers.new(name='UVMap')
+  layer.data.foreach_set('uv',uv)
+  obj=bpy.data.objects.new('Roof '+name,geometry)
+  floors[2].objects.link(obj)
+  if name not in materials:
+   mat=bpy.data.materials.new(name)
+   mat.diffuse_color=(.086,.09,.1,1) if name=='zinc' else (.91,.91,.89,1)
+   materials[name]=mat
+  obj.data.materials.append(materials[name])
 bpy.ops.object.select_all(action='DESELECT')
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('art/Structure.blend'),compress=True)

@@ -26,8 +26,8 @@ export function repeated(group:T.Group){
  if(!obj.visible||a.act||a.move||!(a.k==='block'||a.k==='tree'||a.k==='fern'))continue
  obj.updateMatrixWorld(true)
  obj.traverse(t=>{
- if(t instanceof T.Mesh){
- const key=t.geometry.uuid+t.material.uuid
+ if(t instanceof T.Mesh&&t.visible){
+ const key=t.geometry.uuid+t.material.uuid+(a.k==='tree'?Math.floor(a.x/9)+','+Math.floor(a.z/9):'')
  if(!collections.has(key))collections.set(key,[])
  collections.get(key)!.push(t)
  }

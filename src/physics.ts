@@ -22,7 +22,7 @@ export function height(x:number,z:number,last:number){
  return -.48
 }
 export function blocked(x:number,z:number,y:number,objects:Item[]){
- if(Math.abs(x)>14.7||z>18||z< -14.7)return true
+ if(Math.abs(x)>14.7||z>23||z< -14.7)return true
  if(y>=H-.01&&(Math.abs(x)>8.12||z< -7.78||z>7.58||z>6.08&&x<-.22))return true
  return objects.some(a=>{
  if(!a.solid||a.gone||a.y>=y+1.72||a.y+a.h*a.scale<=y+.08)return false

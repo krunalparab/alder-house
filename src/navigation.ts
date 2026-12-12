@@ -63,7 +63,7 @@ export function controller(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,w
  point.add(delta);drag.position.x=Math.round(point.x*20)/20;drag.position.z=Math.round(point.z*20)/20
  }
  }else{
- yaw-=dx*.004;pitch=T.MathUtils.clamp(pitch-dy*.004,-1.54,free()?1.4:-.035)
+ yaw-=dx*.003;pitch=T.MathUtils.clamp(pitch-dy*.003,-1.54,free()?1.4:-.035)
  }
  },{signal})
  function end(e:PointerEvent){
@@ -80,22 +80,25 @@ export function controller(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,w
  }else if(travel<5&&e.type==='pointerup')select(pick(e))
  }
  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,end as EventListener,{signal})
- canvas.addEventListener('wheel',e=>{if(!free())radius=T.MathUtils.clamp(radius+e.deltaY*.012,4,42)},{signal})
- const direction=new T.Vector3(),focus=new T.Vector3()
+ canvas.addEventListener('wheel',e=>{if(!free())radius=T.MathUtils.clamp(radius+e.deltaY*.012,4,42);else {camera.fov=T.MathUtils.clamp(camera.fov+e.deltaY*.035,27,78);camera.updateProjectionMatrix()}},{signal})
+ const velocity=new T.Vector3(),direction=new T.Vector3(),focus=new T.Vector3()
  function tick(dt:number){
  const state=get(),{room,mode,dest,cfg,tour}=state
  if(!state.inside)return
  const [,floor,x,z,tx,tz]=rooms[dest]
  if(visit!==state.visit){
- visit=state.visit;elapsed=0
+ visit=state.visit;elapsed=0;velocity.set(0,0,0)
+ camera.fov=!free()?69:dest===0?51:[6,8,15,16].includes(dest)?66:58
+ camera.clearViewOffset()
+ if(dest===0&&free()&&camera.aspect>.8)camera.setViewOffset(camera.aspect*1000,1000,0,-188,camera.aspect*1000,1000)
+ camera.updateProjectionMatrix()
  Object.assign(feet,{x,z,y:height(x,z,floor*H)})
- yaw=Math.atan2(x-tx,z-tz);pitch=dest===0?.184:dest===9?.32:dest===19?.12:-.135
+ yaw=Math.atan2(x-tx,z-tz);pitch=dest===0?(camera.aspect>.8?.031:.224):dest===9?.32:dest===19?.17:dest===1?.046:[8,15,16].includes(dest)?-.21:-.105
  radius=mode==='Plan'?Math.max(13,14/camera.aspect):23
  if(!free()){pitch=mode==='Plan'?-Math.PI/2:-.3;yaw=mode==='Plan'?0:.47}
  }
  elapsed+=dt
  if(tour){
- yaw-=dt*.048
  if(elapsed>5.8){
  if(dest===rooms.length-1)set({tour:false})
  else go(dest+1,'Walk',true)
@@ -109,17 +112,17 @@ export function controller(camera:T.PerspectiveCamera,canvas:HTMLCanvasElement,w
  const v=(a:string,b:string)=>Number(keys.has(a))-Number(keys.has(b))
  const forward=v('KeyW','KeyS')+v('ArrowUp','ArrowDown'),right=v('KeyD','KeyA')+v('ArrowRight','ArrowLeft')
  move=!!(forward||right)
- if(move){
+ if(move&&camera.view?.enabled){camera.clearViewOffset();pitch+=.177}
+ if(move||velocity.lengthSq()>.0001){
  if(tour)set({tour:false})
- direction.set(right,0,-forward).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,yaw).multiplyScalar(dt*(keys.has('ShiftLeft')?4:2))
- walk(feet,direction.x,direction.z,cfg.all)
+ direction.set(right,0,-forward).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP,yaw).multiplyScalar(keys.has('ShiftLeft')?3.55:1.78)
+ velocity.lerp(direction,1-Math.exp(-dt*13))
+ walk(feet,velocity.x*dt,velocity.z*dt,cfg.all)
  const next=locate(feet.x,feet.z,feet.y>=H-.01?1:0)
  if(next!==room)set({room:next})
  }
  camera.position.set(feet.x,feet.y+1.59,feet.z);camera.rotation.set(pitch,yaw,0,'YXZ')
- if(elapsed<.62&&!move&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- camera.translateZ(.14*(1-elapsed/.62)**3)
- }
+
  }
  return {tick,stop:()=>{events.abort();keys.clear()}}
 }

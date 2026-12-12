@@ -1,7 +1,32 @@
 # Alder House
 Blender 5.3.1, Node 26, RTX 5050 8 GB. Started without a prior app or models. See docs/PLAN.md.
 
-## 12 December 2026 · implementation handoff
+## 12 December 2026 · graphics revision
+
+The current production build runs locally at [Alder House](http://127.0.0.1:4173/). See the [comparison](docs/comparison.jpg), [revised gallery](docs/after.jpg), [visual audit](VISUAL_QUALITY_AUDIT.md) and [asset register](docs/ASSETS.md). The earlier handoff below describes the original implementation.
+
+### Shipped in the workspace
+
+* The original layout and editing system now render two standing-seam gables, brickwork, vertical siding, divided glass, planted borders, stair handrails and additional casing, plumbing, joinery and appliance details. The landing image is a capture from the interactive scene.
+* Blender 5.3.1 regenerated both source files. The roof schedule feeds both Blender and Three.js. Alder.blend retains alternatives while atelier.glb exports only the bed and curtains, reducing it from 4.79 MB during development to 1.87 MB. The sandbox blocked a nonessential file-manager thumbnail write. The Blender saves and exports succeeded.
+* Local Poly Haven seating, foliage, HDR and texture assets, baked daylight grid, view-space contact shadows, stepped graphics quality and distance-weighted fixtures. Environment, materials and models start loading in parallel. The 45.9 MB local library is still significant on a cold visit.
+* 1,108 unique records, 94 movable and 185 with functional actions. A migration adds trim and maps selected former defaults when loading older saves. Custom colours, transforms and object IDs remain in the same configuration. Existing saves with an intentionally selected former default can inherit the new finish. Back up valuable saves before changing the schema.
+* The eye stays at 1.59 m above the walking surface. Standard indoor lens is 58° vertical with separate bathroom and exterior framing. Wheel adjusts the lens, R resets it. Acceleration and braking are eased. Fixed tour shots replace automatic yaw.
+
+### Validation
+
+* Production TypeScript and Vite build passed with the existing large-chunk warning. The route flood test reached all 20 destinations, including the adjusted family lounge position. Closed entry, opening and passage, stair ascent and descent and initial movable-solid overlap checks passed.
+* Chrome Playwright captured 29 baseline and 29 revised frames. Viewed the room sheets and detail shots. The cover matches the Garden Evening frame byte for byte. Verified the 37 external glTF file references, both GLB mesh names and the 3,024,000-byte light field.
+* Final Chrome acceptance run passed with zero page or console errors recorded. Verified front door and walking, stair ascent, pointer picking and dragging the sofa, colour, undo, redo, saved position and colour after reload, chair rotation, panels, drawers, sink, lights, windows, curtains, fan, door, wall and floor, time change, checkpoint, orbit, plan, tour advance and phone-sized viewport. This samples actions by type. It does not exhaustively test every object.
+* Chrome used Intel UHD via ANGLE D3D11. The final isolated session took 10.4 s from Explore Exterior through the ready check including the test settling delay. At 390 × 844 with settings open, 15-frame averages were 27 ms High, 25 ms Balanced and 16 ms Performance. Performance rendered 296 × 641. These short measurements cannot predict a sustained full-screen rate or RTX 5050 performance.
+
+### Remaining work
+
+The reference photos remain a higher standard. Local lamps do not cast independent shadows, mirrored surfaces use the environment, horizon parallax is limited and several room assemblies repeat. The daylight grid approximates indirect lighting with fixed openings. Small appliance controls and wet surfaces are simplified. Legacy configuration migration needs a broader test across older checkpoints.
+
+Next task is to add a room-local reflection probe for the bathrooms and compare the same vanity views under daylight and evening lighting. Afterward profile full-screen frame times on the discrete GPU before increasing shadow and foliage budgets.
+
+## Original implementation handoff · 2950924
 
 Production build, routes and final Playwright acceptance run passed. The last browser run reported zero console errors or unhandled page errors. See docs/sheet.jpg for the gallery. Production preview runs at http://127.0.0.1:4173/ when started as described in README.md. No Blender MCP or standalone Python used.
 
@@ -25,4 +50,4 @@ The active scene is an interactive architectural visualization. The visual targe
 
 Collision uses conservative footprints. Hinged doors use their target pose for blocking and cabinet animation has no sweep test. Free edits can obstruct routes, separate decor from surfaces or create invalid arrangements. Copy, delete, reset, snapping, pointer lock, temperature range, touch controls and every quality combination have not been exhaustively browser-tested. Browser checkpoints depend on storage and do not sync. Scene IDs are stable for this version. Migrate saved configurations before changing item order or schema.
 
-Next concrete task: build per-room UV lightmaps and reflection probes in the shared shell, then profile GPU frame times and add distance LOD for vegetation. Expand playtests to include door sweeps, support constraints, edited-layout routing and the complete tour on a physical touch device. See README.md for reproduction.
+Original follow-up was to build per-room UV lightmaps and reflection probes in the shared shell, then profile GPU frame times and add distance LOD for vegetation. Expand playtests to include door sweeps, support constraints, edited-layout routing and the complete tour on a physical touch device. See README.md for reproduction.

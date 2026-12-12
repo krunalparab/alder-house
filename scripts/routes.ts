@@ -25,7 +25,7 @@ for(let i=0;i<q.length;i++){
  const p=q[i]
  for(const [dx,dz] of [[.1,0],[-.1,0],[0,.1],[0,-.1]]){
  const x=p.x+dx,z=p.z+dz
- if(Math.abs(x)>12||z>17.9||z< -9)continue
+ if(Math.abs(x)>12||z>22.9||z< -9)continue
  const y=height(x,z,p.y),id=key(x,z,y)
  if(seen.has(id))continue
  const zone=Math.floor(x)+':'+Math.floor(z)

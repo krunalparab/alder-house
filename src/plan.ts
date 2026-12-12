@@ -25,8 +25,8 @@ for(const f of [0,1]){
 }
 export type View=[string,number,number,number,number,number]
 export const rooms:View[]=[
- ['Garden',0,3.7,17.5,.6,4],['Front steps',0,.9,7.8,.9,2],['Foyer',0,.78,4.32,3.5,0],['Living room',0,1.8,1,5.8,3.6],['Dining room',0,1.9,-.8,5,-3.5],['Kitchen',0,1.23,-1.78,-2.25,-3.48],['Utility',0,-5.55,-3.15,-7,-5],['Guest bedroom',0,-2.6,4.95,-5.7,2],['Guest bath',0,-6.7,-.04,-6.16,-2],['Staircase',0,-1.1,4.8,-1.1,-2],
- ['Landing',1,-1.1,-2.2,0,4],['Family lounge',1,2.9,-1,6,-2.3],['Primary suite',1,3.44,5,5.4,1.6],['West bedroom',1,-2.65,5,-5,2],['North bedroom',1,-3,-2.45,-5,-4.8],['West bath',1,-1,-3.55,-.1,-5.5],['East bath',1,2,-3.55,3,-5.5],['Balcony',1,.9,6.68,6,7],['Terrace',1,6,-6.85,0,-7.2],['Driveway',0,-11,10,-4,4]]
+ ['Garden',0,-4.2,22.7,.12,5],['Front steps',0,.9,8.46,.9,2],['Foyer',0,.78,4.32,3.5,0],['Living room',0,6.88,.36,3.12,3.46],['Dining room',0,1.9,-.8,5,-3.5],['Kitchen',0,1.23,-1.78,-2.25,-3.48],['Utility',0,-5.55,-3.15,-7.1,-5.26],['Guest bedroom',0,-2.6,4.95,-5.7,2],['Guest bath',0,-6.91,-.04,-5.72,-1.64],['Staircase',0,-1.1,4.8,-1.1,-2],
+ ['Landing',1,-1.1,-2.2,0,4],['Family lounge',1,5.76,-4.75,5.78,-.48],['Primary suite',1,3.44,5,5.4,1.6],['West bedroom',1,-2.65,5,-5,2],['North bedroom',1,-3,-2.45,-5,-4.8],['West bath',1,-1,-3.55,-.1,-5.5],['East bath',1,2,-3.55,3,-5.5],['Balcony',1,.9,6.68,6,7],['Terrace',1,6,-6.85,0,-7.2],['Driveway',0,-12,15,-1,3]]
 export function locate(x:number,z:number,f:number){
  if(!f&&(Math.abs(x)>8||Math.abs(z)>6))return x< -8?19:z>6&&z<8.5&&Math.abs(x-1)<2?1:0
  if(f){

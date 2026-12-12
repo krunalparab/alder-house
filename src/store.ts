@@ -8,8 +8,22 @@ type Config={all:Item[],sun:number}
 type Mode='Walk'|'Edit'|'Structure'|'Orbit'|'Plan'
 type State={cfg:Config,past:Config[],future:Config[],mode:Mode,room:number,selection:string,menu:string,visit:number,dest:number,tour:boolean,ready:boolean,inside:boolean,quality:string,msg:string}
 const base={all:items,sun:1},key='alder-v1'
-function read(k:string){try{return JSON.parse(localStorage.getItem(k)||'null') as Config|null}catch{return null}}
-export const useHouse=create<State>(()=>({cfg:read(key)||base,past:[],future:[],mode:'Walk',room:0,selection:'',menu:'',dest:0,visit:0,tour:false,ready:false,inside:false,quality:localStorage.getItem('quality')||'Auto',msg:''}))
+function read(k:string):Config|null{
+ try{
+ const cfg=JSON.parse(localStorage.getItem(k)||'null') as Config|null
+ if(!cfg?.all||cfg.all.some(o=>o.name==='Raised border'))return cfg
+ // Carry existing edits forward. Add the new trim and lining records once.
+ const byId=new Map(cfg.all.map(a=>[a.id,a]))
+ const legacy:Record<string,string>={'Kitchen floor':'marble','Foyer floor':'marble','Bathroom tile':'marble','East bathroom tile':'marble','West bathroom tile':'marble','Worktop':'marble','Island counter':'marble','Backsplash':'marble','Coffee table':'marble','Driveway':'limestone','Paving':'stone','Porch step':'stone','Dining table':'oak','Boundary':'stone'}
+ for(const item of items){
+ const prior=byId.get(item.id)
+ if(!prior){cfg.all.push(item);continue}
+ if(!prior.color&&legacy[item.name]===prior.m)prior.m=item.m
+ }
+ return cfg
+ }catch{return null}
+}
+export const useHouse=create<State>(()=>({cfg:read(key)||base,past:[],future:[],mode:'Walk',room:0,selection:'',menu:'',dest:0,visit:0,tour:false,ready:false,inside:false,quality:({Auto:'Balanced',Eco:'Performance'} as Record<string,string>)[localStorage.getItem('quality')||'']||localStorage.getItem('quality')||'High',msg:''}))
 export const get=useHouse.getState,set=useHouse.setState
 let timer:number
 export function toast(msg:string){set({msg});clearTimeout(timer);timer=window.setTimeout(()=>set({msg:''}),2600)}
